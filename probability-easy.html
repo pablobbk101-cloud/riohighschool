@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probability, Made Easy</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pur:#c084f5;--pur2:#e2afff;--teal:#a8edea;--teal2:#60cdc8;
+  --gold:#ffcf75;--coral:#ff8a80;--bg:#0f0e17;--card:#ffffff0a;
+  --border:#ffffff18;--text:#fffffe;--muted:#ffffff99
+}
+html,body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}60%{transform:rotate(12deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(120px) rotate(720deg);opacity:0}}
+@keyframes ringPop{0%{transform:scale(0.6);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #c084f540}50%{box-shadow:0 0 0 10px #c084f500}}
+
+.anim-fadein{animation:fadeUp 0.45s ease both}
+.anim-pop{animation:pop 0.35s ease}
+.anim-wiggle{animation:wiggle 0.5s ease}
+.anim-float{animation:float 3s ease-in-out infinite}
+.anim-ring{animation:ringPop 0.4s cubic-bezier(.34,1.56,.64,1) both}
+
+.hero{
+  background:linear-gradient(160deg,#1a1030 0%,#0d1829 60%,#0f1f2e 100%);
+  padding:2rem 1.25rem 0;text-align:center;
+  border-bottom:1px solid var(--border);position:relative;overflow:hidden
+}
+.stars{position:absolute;inset:0;pointer-events:none}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:0.4;animation:float 4s ease-in-out infinite}
+
+.hero-icon{font-size:3rem;display:block;margin-bottom:.5rem}
+.hero h1{
+  font-size:2rem;font-weight:900;
+  background:linear-gradient(90deg,var(--pur2),var(--teal),var(--gold));
+  background-size:200%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  animation:shimmer 4s linear infinite;margin-bottom:.3rem
+}
+.hero p{font-size:.9rem;color:var(--muted);margin-bottom:1.25rem}
+
+.tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 .5rem}
+.tab{
+  padding:7px 14px;border-radius:999px;
+  border:1.5px solid var(--border);background:transparent;color:var(--muted);
+  font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;
+  cursor:pointer;transition:all 0.2s
+}
+.tab:hover{color:#fff;border-color:#ffffff40}
+.tab.active{background:linear-gradient(135deg,#c084f530,#a8edea30);border-color:var(--teal);color:var(--teal)}
+.tab-advanced.active{border-color:var(--gold);color:var(--gold);background:linear-gradient(135deg,#ffcf7530,#ff8a8020)}
+
+.page{display:none;padding:1.5rem;max-width:720px;margin:0 auto;animation:fadeUp .4s ease both}
+.page.active{display:block}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.4rem;margin-bottom:1.1rem;transition:border-color .3s}
+.card:hover{border-color:#ffffff30}
+.card h2{font-size:1.05rem;font-weight:900;margin-bottom:.5rem;display:flex;align-items:center;gap:8px}
+
+.explain{font-size:.93rem;color:#ffffffcc;line-height:1.7;margin-bottom:.9rem}
+.formula{
+  background:linear-gradient(135deg,#a8edea18,#c084f518);border:1px solid #a8edea35;
+  border-radius:12px;padding:.9rem 1.2rem;text-align:center;
+  font-family:'Space Grotesk',sans-serif;font-size:1rem;color:var(--teal);
+  margin-bottom:.9rem;transition:transform .2s
+}
+.formula:hover{transform:scale(1.02)}
+.formula.gold{background:linear-gradient(135deg,#ffcf7518,#ff8a8018);border-color:#ffcf7535;color:var(--gold)}
+
+.btn{
+  padding:10px 26px;border-radius:999px;border:none;
+  background:linear-gradient(135deg,var(--pur2),var(--teal));
+  font-family:'Nunito',sans-serif;font-weight:900;font-size:1rem;
+  color:#0f0e17;cursor:pointer;transition:transform .15s,opacity .15s;
+  box-shadow:0 4px 20px #c084f540
+}
+.btn:hover{opacity:.9;transform:scale(1.04)}
+.btn:active{transform:scale(.96)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--coral));box-shadow:0 4px 20px #ffcf7540}
+.btn.small{padding:7px 18px;font-size:.85rem}
+
+.center{display:flex;flex-direction:column;align-items:center;gap:1rem}
+
+.dice-big{width:90px;height:90px;background:#fffffe;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:3rem;cursor:pointer;transition:transform .12s;color:#0f0e17;box-shadow:0 6px 30px #00000080;user-select:none}
+.dice-big:active{transform:scale(.88)}
+
+.coin-big{width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,#ffd700,#ffa500);display:flex;align-items:center;justify-content:center;font-size:2.5rem;cursor:pointer;transition:transform .12s;box-shadow:0 6px 30px #ffa50050;user-select:none}
+.coin-big:active{transform:scale(.88)}
+
+.tally{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%;margin-top:1rem}
+.tcell{background:#ffffff0a;border-radius:10px;padding:8px 4px;text-align:center;transition:background .3s}
+.tcell.hi{background:#a8edea25}
+.tcell .face{font-size:1.2rem}
+.tcell .cnt{font-size:1.1rem;font-weight:800;color:var(--teal);margin-top:2px}
+.tcell .fr{font-size:.7rem;color:var(--muted);margin-top:1px}
+
+.bar-wrap{display:flex;width:100%;height:30px;border-radius:999px;overflow:hidden;background:#ffffff08;margin-top:.75rem}
+.bar-h{background:linear-gradient(90deg,var(--pur2),var(--pur));transition:width .4s;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;color:#2d1060}
+.bar-t{background:linear-gradient(90deg,var(--teal),var(--teal2));transition:width .4s;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;color:#063535}
+
+.stat-row{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-top:.6rem}
+.sv{color:var(--pur2);font-weight:800}
+
+.comp-bar{display:flex;width:100%;height:56px;border-radius:12px;overflow:hidden;border:1px solid var(--border);margin:.75rem 0}
+.comp-e{background:linear-gradient(90deg,#e2afff44,#c084f422);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;color:var(--pur2);transition:width .5s;flex-direction:column;gap:2px}
+.comp-n{background:#ffffff06;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;color:var(--muted);transition:width .5s;flex-direction:column;gap:2px}
+
+.slider-row{display:flex;align-items:center;gap:10px;margin-bottom:.75rem}
+.slider-row label{font-size:.83rem;color:var(--muted);min-width:78px}
+.slider-row input[type=range]{flex:1;accent-color:var(--pur2)}
+.slider-row .val{font-size:.9rem;font-weight:800;color:var(--pur2);min-width:38px;text-align:right}
+
+.bag{font-size:1.8rem;text-align:center;letter-spacing:3px;margin:.5rem 0;line-height:1.6}
+
+.quiz-q{font-size:1rem;font-weight:800;margin-bottom:.9rem;color:#fff;line-height:1.5}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{padding:10px;background:#ffffff08;border:1.5px solid var(--border);border-radius:10px;color:#ffffffcc;font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;text-align:center}
+.opt:hover:not(:disabled){border-color:var(--teal);color:var(--teal);transform:translateY(-1px)}
+.opt.correct{background:#a8edea25;border-color:var(--teal);color:var(--teal);animation:pop .35s ease}
+.opt.wrong{background:#e2616125;border-color:#e26161;color:#e26161}
+.opt:disabled{cursor:default}
+.feedback{margin-top:.75rem;font-size:.88rem;font-weight:700;min-height:1.2em;line-height:1.5}
+.feedback.good{color:var(--teal)}
+.feedback.bad{color:#e28aaf}
+.next-btn{margin-top:.75rem;padding:7px 18px;background:transparent;border:1.5px solid #ffffff25;border-radius:999px;color:var(--muted);font-family:'Nunito',sans-serif;font-size:.83rem;font-weight:700;cursor:pointer;display:none;transition:all .2s}
+.next-btn:hover{border-color:var(--pur2);color:var(--pur2)}
+.dots{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#ffffff18;transition:all .3s}
+.dot.done{background:var(--teal)}
+.dot.cur{background:var(--pur2);animation:pulse 1.5s infinite}
+
+.streak{display:inline-flex;align-items:center;gap:6px;background:#e2afff18;border:1px solid #e2afff35;border-radius:999px;padding:4px 14px;font-size:.82rem;font-weight:800;color:var(--pur2);margin-bottom:1rem}
+
+.confetti-piece{position:absolute;width:8px;height:8px;border-radius:2px;pointer-events:none;animation:confettiFall 1s ease forwards}
+
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center;margin:.75rem 0}
+.three-cell{border-radius:12px;padding:.9rem .5rem}
+.three-cell .num{font-size:1.5rem;font-weight:900}
+.three-cell .lbl{font-size:.75rem;color:var(--muted);margin-top:4px}
+
+.tree-svg{width:100%;height:220px;display:block}
+.venn-wrap{display:flex;justify-content:center;margin:.75rem 0}
+.venn-svg{width:260px;height:140px}
+
+.two-dice-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:.75rem 0}
+.tdcell{height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;background:#ffffff08;color:var(--muted);transition:all .4s}
+.tdcell.hi6{background:#c084f535;color:var(--pur2)}
+.tdcell.hi7{background:#a8edea35;color:var(--teal)}
+.tdcell.hi12{background:#ffcf7535;color:var(--gold)}
+.tdcell.header{background:transparent;font-size:.7rem;color:#ffffff40}
+
+.highlight-toggle{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:.75rem}
+.htbtn{padding:5px 13px;border-radius:999px;font-size:.78rem;font-weight:700;border:1.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s}
+.htbtn:hover{color:#fff;border-color:#ffffff40}
+.htbtn.on.pur{border-color:var(--pur2);color:var(--pur2);background:#c084f520}
+.htbtn.on.teal{border-color:var(--teal);color:var(--teal);background:#a8edea20}
+.htbtn.on.gld{border-color:var(--gold);color:var(--gold);background:#ffcf7520}
+
+.cond-box{border-radius:12px;padding:1rem;margin-bottom:.75rem;border:1px solid var(--border);background:#ffffff06}
+.cond-box .top{font-size:.82rem;color:var(--muted);margin-bottom:.5rem}
+.cond-box .big{font-size:1.4rem;font-weight:900;color:var(--gold)}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="hero">
+  <span class="hero-icon anim-float">🎲</span>
+  <h1>probability, made easy</h1>
+  <p>tap, explore, learn — one step at a time 💫</p>
+  <div class="tabs" style="padding-bottom:1.25rem">
+    <button class="tab active" onclick="goTo('basics',this)">✨ basics</button>
+    <button class="tab" onclick="goTo('coin',this)">🪙 coins</button>
+    <button class="tab" onclick="goTo('dice',this)">🎲 dice</button>
+    <button class="tab" onclick="goTo('complement',this)">🔄 complement</button>
+    <button class="tab tab-advanced" onclick="goTo('advanced',this)">🧠 advanced</button>
+    <button class="tab" onclick="goTo('quiz',this)">🏆 quiz!</button>
+    <button class="tab" onclick="window.location.href='probability-games.html'">🎮 more games</button>
+  </div>
+</div>
+
+<!-- BASICS -->
+<div id="basics" class="page active">
+  <div class="card anim-fadein" style="animation-delay:.05s">
+    <h2>🤔 what is probability?</h2>
+    <p class="explain">Probability tells us <strong>how likely</strong> something is to happen. It's always between <strong>0</strong> (impossible) and <strong>1</strong> (certain). The closer to 1, the more likely!</p>
+    <div class="formula">P(event) = favourable outcomes ÷ total outcomes</div>
+    <p class="explain">Think of a bag with 3 red and 7 blue balls — P(red) = 3 out of 10:</p>
+    <div class="bag">🔴🔴🔴🔵🔵🔵🔵🔵🔵🔵</div>
+    <div class="formula">P(red) = 3/10 = 0.3 = 30%</div>
+  </div>
+  <div class="card anim-fadein" style="animation-delay:.12s">
+    <h2>📝 3 ways to write it</h2>
+    <div class="three-col">
+      <div class="three-cell" style="background:#c084f520"><div class="num" style="color:var(--pur2)">3/10</div><div class="lbl">fraction</div></div>
+      <div class="three-cell" style="background:#a8edea20"><div class="num" style="color:var(--teal)">0.3</div><div class="lbl">decimal</div></div>
+      <div class="three-cell" style="background:#ffcf7520"><div class="num" style="color:var(--gold)">30%</div><div class="lbl">percentage</div></div>
+    </div>
+    <p class="explain" style="margin-top:.5rem">They all mean exactly the same thing — choose whichever the question asks for!</p>
+  </div>
+  <div class="card anim-fadein" style="animation-delay:.18s">
+    <h2>🃏 card deck example</h2>
+    <p class="explain">A deck has 52 cards. What's P(heart)? There are 13 hearts ♥️</p>
+    <div class="formula">P(♥) = 13/52 = 1/4 = 0.25 = 25%</div>
+    <p class="explain" style="font-size:.82rem;color:var(--muted)">💡 Tip: always simplify your fraction if you can!</p>
+  </div>
+</div>
+
+<!-- COINS -->
+<div id="coin" class="page">
+  <div class="card">
+    <h2 style="color:var(--teal)">🪙 flipping a coin</h2>
+    <p class="explain">A coin has 2 equal sides. Each flip is independent — past results don't affect the next one!</p>
+    <div class="formula">P(heads) = 1/2 = 0.5 = 50%</div>
+  </div>
+  <div class="card">
+    <p class="explain" style="margin-bottom:1rem">Tap the coin or the button — watch it approach 50/50 over many flips!</p>
+    <div class="center">
+      <div class="coin-big anim-float" id="coinFace" onclick="flipCoin()">🪙</div>
+      <button class="btn" onclick="flipCoin()">flip it!</button>
+    </div>
+    <div class="stat-row">
+      <span>flips: <span class="sv" id="coinTotal">0</span></span>
+      <span>heads: <span class="sv" id="coinH">0</span></span>
+      <span>tails: <span class="sv" id="coinT">0</span></span>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-h" id="hBar" style="width:50%">H 50%</div>
+      <div class="bar-t" id="tBar" style="width:50%">T 50%</div>
+    </div>
+    <p style="font-size:.76rem;color:#ffffff30;text-align:center;margin-top:.5rem">the more you flip, the closer to 50/50!</p>
+  </div>
+</div>
+
+<!-- DICE -->
+<div id="dice" class="page">
+  <div class="card">
+    <h2 style="color:var(--teal)">🎲 rolling a die</h2>
+    <p class="explain">A die has 6 equal faces. Any specific number has P = 1/6 ≈ 16.7%</p>
+    <div class="formula">P(even) = 3/6 = 1/2 = 50%&nbsp;&nbsp;|&nbsp;&nbsp;P(&gt; 4) = 2/6 = 1/3</div>
+  </div>
+  <div class="card">
+    <div class="center">
+      <div class="dice-big" id="diceFace" onclick="rollDice()">🎲</div>
+      <button class="btn" onclick="rollDice()">roll!</button>
+    </div>
+    <div class="tally" id="tally"></div>
+    <div class="stat-row"><span>total rolls: <span class="sv" id="diceTotal">0</span></span></div>
+  </div>
+</div>
+
+<!-- COMPLEMENT -->
+<div id="complement" class="page">
+  <div class="card">
+    <h2>🔄 the complement rule</h2>
+    <p class="explain">The complement is everything that is <em>not</em> the event. Together they always add up to 1.</p>
+    <div class="formula">P(not A) = 1 − P(A)</div>
+    <p class="explain">Example: P(rain) = 0.3 → P(no rain) = 1 − 0.3 = <strong>0.7</strong></p>
+  </div>
+  <div class="card">
+    <h2>🎛️ try the slider</h2>
+    <div class="slider-row">
+      <label>P(event)</label>
+      <input type="range" min="0" max="100" value="30" id="cSlider" oninput="updComp(this.value)">
+      <span class="val" id="cVal">0.30</span>
+    </div>
+    <div class="comp-bar">
+      <div class="comp-e" id="cE" style="width:30%"><span>event</span><span>0.30</span></div>
+      <div class="comp-n" id="cN" style="width:70%"><span>not event</span><span>0.70</span></div>
+    </div>
+    <div style="text-align:center;margin-top:.5rem">
+      <span style="font-size:.9rem;color:var(--muted)">P(event) + P(not event) = </span>
+      <span style="font-size:1rem;font-weight:900;color:var(--teal)">1.00 ✓</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>📌 clever trick</h2>
+    <p class="explain">Sometimes it's easier to find what you <em>don't</em> want, then subtract from 1.</p>
+    <p class="explain">P(at least one 6 in two rolls) = 1 − P(no 6 at all)</p>
+    <div class="formula">= 1 − (5/6 × 5/6) = 1 − 25/36 = 11/36 ≈ 30.6%</div>
+  </div>
+</div>
+
+<!-- ADVANCED -->
+<div id="advanced" class="page">
+  <div class="card" style="border-color:#ffcf7535">
+    <h2 style="color:var(--gold)">🧠 combined events — AND</h2>
+    <p class="explain">When two events are <strong>independent</strong>, you multiply their probabilities.</p>
+    <div class="formula gold">P(A and B) = P(A) × P(B)</div>
+    <p class="explain">Example: P(heads) × P(rolling 6) = 1/2 × 1/6 = <strong>1/12</strong></p>
+  </div>
+  <div class="card" style="border-color:#a8edea35">
+    <h2 style="color:var(--teal)">➕ combined events — OR</h2>
+    <p class="explain">For <strong>mutually exclusive</strong> events (can't happen at the same time), you add.</p>
+    <div class="formula">P(A or B) = P(A) + P(B)</div>
+    <p class="explain">For events that <em>can</em> overlap, use the addition rule:</p>
+    <div class="formula gold">P(A or B) = P(A) + P(B) − P(A and B)</div>
+    <div class="venn-wrap">
+      <svg class="venn-svg" viewBox="0 0 260 140" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="95" cy="70" r="55" fill="#c084f520" stroke="#c084f560" stroke-width="1.5"/>
+        <circle cx="165" cy="70" r="55" fill="#a8edea20" stroke="#a8edea60" stroke-width="1.5"/>
+        <ellipse cx="130" cy="70" rx="28" ry="40" fill="#ffcf7525"/>
+        <text x="72" y="68" font-family="Nunito" font-size="11" fill="#e2afff" font-weight="700" text-anchor="middle">only A</text>
+        <text x="130" y="65" font-family="Nunito" font-size="10" fill="#ffcf75" font-weight="700" text-anchor="middle">A and</text>
+        <text x="130" y="78" font-family="Nunito" font-size="10" fill="#ffcf75" font-weight="700" text-anchor="middle">B</text>
+        <text x="188" y="68" font-family="Nunito" font-size="11" fill="#a8edea" font-weight="700" text-anchor="middle">only B</text>
+        <text x="95" y="18" font-family="Nunito" font-size="12" fill="#c084f5" font-weight="800" text-anchor="middle">A</text>
+        <text x="165" y="18" font-family="Nunito" font-size="12" fill="#a8edea" font-weight="800" text-anchor="middle">B</text>
+      </svg>
+    </div>
+  </div>
+  <div class="card" style="border-color:#c084f535">
+    <h2 style="color:var(--gold)">🎯 two-dice outcomes</h2>
+    <p class="explain">Roll two dice — there are 36 possible combinations. Tap a highlight to see:</p>
+    <div class="highlight-toggle">
+      <button class="htbtn" id="h6btn" onclick="highlightDice('six')">sum = 6 (purple)</button>
+      <button class="htbtn" id="h7btn" onclick="highlightDice('seven')">sum = 7 (teal)</button>
+      <button class="htbtn" id="h12btn" onclick="highlightDice('twelve')">sum = 12 (gold)</button>
+      <button class="htbtn" onclick="highlightDice('none')">clear</button>
+    </div>
+    <div class="two-dice-grid" id="dicegrid"></div>
+    <p style="font-size:.78rem;color:var(--muted);margin-top:.5rem" id="diceInfo">tap a button to highlight sums on the grid!</p>
+  </div>
+  <div class="card" style="border-color:#a8edea35">
+    <h2 style="color:var(--teal)">🌳 tree diagrams</h2>
+    <p class="explain">Tree diagrams map out all possible outcomes step by step. Multiply along branches, add across branches for the same outcome.</p>
+    <svg class="tree-svg" viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg">
+      <line x1="60" y1="110" x2="160" y2="55" stroke="#c084f550" stroke-width="1.5"/>
+      <line x1="60" y1="110" x2="160" y2="165" stroke="#a8edea50" stroke-width="1.5"/>
+      <line x1="160" y1="55" x2="270" y2="28" stroke="#c084f540" stroke-width="1.5"/>
+      <line x1="160" y1="55" x2="270" y2="82" stroke="#a8edea40" stroke-width="1.5"/>
+      <line x1="160" y1="165" x2="270" y2="138" stroke="#c084f540" stroke-width="1.5"/>
+      <line x1="160" y1="165" x2="270" y2="192" stroke="#a8edea40" stroke-width="1.5"/>
+      <circle cx="60" cy="110" r="18" fill="#c084f530" stroke="#c084f560" stroke-width="1.5"/>
+      <text x="60" y="114" font-family="Nunito" font-size="10" fill="#e2afff" font-weight="800" text-anchor="middle">start</text>
+      <circle cx="160" cy="55" r="18" fill="#c084f530" stroke="#c084f560" stroke-width="1.5"/>
+      <text x="160" y="51" font-family="Nunito" font-size="10" fill="#e2afff" font-weight="800" text-anchor="middle">H</text>
+      <text x="160" y="63" font-family="Nunito" font-size="9" fill="#e2afff80" text-anchor="middle">1/2</text>
+      <circle cx="160" cy="165" r="18" fill="#a8edea30" stroke="#a8edea60" stroke-width="1.5"/>
+      <text x="160" y="161" font-family="Nunito" font-size="10" fill="#a8edea" font-weight="800" text-anchor="middle">T</text>
+      <text x="160" y="173" font-family="Nunito" font-size="9" fill="#a8edea80" text-anchor="middle">1/2</text>
+      <circle cx="270" cy="28" r="18" fill="#c084f530" stroke="#c084f560" stroke-width="1.5"/>
+      <text x="270" y="32" font-family="Nunito" font-size="10" fill="#e2afff" font-weight="800" text-anchor="middle">HH</text>
+      <circle cx="270" cy="82" r="18" fill="#a8edea30" stroke="#a8edea60" stroke-width="1.5"/>
+      <text x="270" y="86" font-family="Nunito" font-size="10" fill="#a8edea" font-weight="800" text-anchor="middle">HT</text>
+      <circle cx="270" cy="138" r="18" fill="#c084f530" stroke="#c084f560" stroke-width="1.5"/>
+      <text x="270" y="142" font-family="Nunito" font-size="10" fill="#e2afff" font-weight="800" text-anchor="middle">TH</text>
+      <circle cx="270" cy="192" r="18" fill="#a8edea30" stroke="#a8edea60" stroke-width="1.5"/>
+      <text x="270" y="196" font-family="Nunito" font-size="10" fill="#a8edea" font-weight="800" text-anchor="middle">TT</text>
+      <text x="355" y="32" font-family="Nunito" font-size="10" fill="#ffcf75" font-weight="700">1/4</text>
+      <text x="355" y="86" font-family="Nunito" font-size="10" fill="#ffcf75" font-weight="700">1/4</text>
+      <text x="355" y="142" font-family="Nunito" font-size="10" fill="#ffcf75" font-weight="700">1/4</text>
+      <text x="355" y="196" font-family="Nunito" font-size="10" fill="#ffcf75" font-weight="700">1/4</text>
+      <text x="355" y="60" font-family="Nunito" font-size="9" fill="#ffffff50">= 1/2 × 1/2</text>
+      <text x="355" y="114" font-family="Nunito" font-size="9" fill="#ffffff50">= 1/2 × 1/2</text>
+      <text x="355" y="168" font-family="Nunito" font-size="9" fill="#ffffff50">= 1/2 × 1/2</text>
+      <text x="40" y="96" font-family="Nunito" font-size="9" fill="#c084f5" font-weight="700">flip 1</text>
+      <text x="140" y="20" font-family="Nunito" font-size="9" fill="#a8edea" font-weight="700">flip 2</text>
+    </svg>
+    <p class="explain" style="font-size:.83rem">P(exactly one head) = P(HT) + P(TH) = 1/4 + 1/4 = <strong>1/2</strong></p>
+  </div>
+  <div class="card" style="border-color:#ffcf7535">
+    <h2 style="color:var(--gold)">🔐 conditional probability</h2>
+    <p class="explain">P(A | B) means "the probability of A, <em>given that</em> B has already happened."</p>
+    <div class="formula gold">P(A | B) = P(A and B) ÷ P(B)</div>
+    <p class="explain">Example: 30 students. 12 play sport, 8 play music, 5 do both. Given a student plays sport, what's P(they also play music)?</p>
+    <div class="cond-box"><div class="top">P(music | sport)</div><div class="big">= 5/12 ≈ 0.417 = 41.7%</div></div>
+    <p class="explain" style="font-size:.83rem">We only look at the 12 sport students — 5 also do music. The sample space shrinks to 12!</p>
+  </div>
+  <div class="card" style="border-color:#c084f535">
+    <h2>🎛️ conditional probability explorer</h2>
+    <div class="slider-row">
+      <label>total (N)</label>
+      <input type="range" min="10" max="100" value="40" step="1" id="condN" oninput="updCond()">
+      <span class="val" id="condNv">40</span>
+    </div>
+    <div class="slider-row">
+      <label>in A</label>
+      <input type="range" min="2" max="40" value="15" step="1" id="condA" oninput="updCond()">
+      <span class="val" id="condAv">15</span>
+    </div>
+    <div class="slider-row">
+      <label>in A ∩ B</label>
+      <input type="range" min="1" max="15" value="6" step="1" id="condAB" oninput="updCond()">
+      <span class="val" id="condABv">6</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:.75rem">
+      <div style="background:#c084f520;border-radius:12px;padding:1rem;text-align:center">
+        <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">P(A)</div>
+        <div style="font-size:1.4rem;font-weight:900;color:var(--pur2)" id="pA">0.38</div>
+      </div>
+      <div style="background:#ffcf7520;border-radius:12px;padding:1rem;text-align:center">
+        <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">P(B | A)</div>
+        <div style="font-size:1.4rem;font-weight:900;color:var(--gold)" id="pBA">0.40</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="page">
+  <div class="streak" id="streakEl">🔥 streak: <span id="streakN">0</span></div>
+  <div class="dots" id="dots"></div>
+  <div id="quizBox"></div>
+</div>
+
+<script>
+const FACES=['⚀','⚁','⚂','⚃','⚄','⚅'];
+let coinH=0,coinT=0,diceR=[0,0,0,0,0,0];
+let hMode='none';
+
+function goTo(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='quiz')startQuiz();
+  if(id==='dice')renderTally();
+  if(id==='advanced')buildDiceGrid();
+}
+
+function makeStars(){
+  const s=document.getElementById('stars');
+  for(let i=0;i<28;i++){
+    const d=document.createElement('div');d.className='star';
+    d.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*4}s;animation-duration:${3+Math.random()*3}s`;
+    s.appendChild(d);
+  }
+}
+makeStars();
+
+function flipCoin(){
+  const face=document.getElementById('coinFace');
+  const h=Math.random()<.5;
+  if(h)coinH++;else coinT++;
+  face.classList.remove('anim-float');
+  face.textContent=h?'🌕':'🌑';
+  face.classList.add('anim-pop');
+  setTimeout(()=>{face.textContent='🪙';face.classList.remove('anim-pop');face.classList.add('anim-float');},350);
+  const tot=coinH+coinT;
+  document.getElementById('coinTotal').textContent=tot;
+  document.getElementById('coinH').textContent=coinH;
+  document.getElementById('coinT').textContent=coinT;
+  const hp=tot?Math.round(coinH/tot*100):50,tp=100-hp;
+  document.getElementById('hBar').style.width=hp+'%';
+  document.getElementById('tBar').style.width=tp+'%';
+  document.getElementById('hBar').textContent=hp>10?'H '+hp+'%':'';
+  document.getElementById('tBar').textContent=tp>10?'T '+tp+'%':'';
+}
+
+function renderTally(){
+  const t=document.getElementById('tally'),tot=diceR.reduce((a,b)=>a+b,0),max=Math.max(...diceR)||1;
+  t.innerHTML=FACES.map((f,i)=>`<div class="tcell ${diceR[i]===max&&tot>0?'hi':''}"><div class="face">${f}</div><div class="cnt">${diceR[i]}</div><div class="fr">${tot?(diceR[i]/tot).toFixed(2):'—'}</div></div>`).join('');
+  document.getElementById('diceTotal').textContent=tot;
+}
+
+function rollDice(){
+  const v=Math.floor(Math.random()*6);diceR[v]++;
+  const face=document.getElementById('diceFace');
+  face.classList.remove('anim-wiggle');void face.offsetWidth;face.classList.add('anim-wiggle');
+  face.textContent=FACES[v];renderTally();
+}
+
+function updComp(v){
+  const p=v/100,np=1-p;
+  document.getElementById('cVal').textContent=p.toFixed(2);
+  document.getElementById('cE').style.width=v+'%';document.getElementById('cN').style.width=(100-v)+'%';
+  document.getElementById('cE').innerHTML=`<span>event</span><span>${p.toFixed(2)}</span>`;
+  document.getElementById('cN').innerHTML=`<span>not event</span><span>${np.toFixed(2)}</span>`;
+}
+
+function buildDiceGrid(){
+  const g=document.getElementById('dicegrid');
+  const hd=['','1','2','3','4','5','6'];
+  let html=hd.map(h=>`<div class="tdcell header">${h}</div>`).join('');
+  for(let r=1;r<=6;r++){
+    html+=`<div class="tdcell header">${r}</div>`;
+    for(let c=1;c<=6;c++)html+=`<div class="tdcell" id="dc${r}_${c}">${r+c}</div>`;
+  }
+  g.innerHTML=html;
+}
+
+function highlightDice(mode){
+  hMode=hMode===mode?'none':mode;
+  document.querySelectorAll('.htbtn').forEach(b=>b.classList.remove('on','pur','teal','gld'));
+  if(hMode==='six')document.getElementById('h6btn').classList.add('on','pur');
+  if(hMode==='seven')document.getElementById('h7btn').classList.add('on','teal');
+  if(hMode==='twelve')document.getElementById('h12btn').classList.add('on','gld');
+  const info={none:'tap a button to highlight sums on the grid!',six:'P(sum = 6) = 5/36 ≈ 13.9%',seven:'P(sum = 7) = 6/36 = 1/6 ≈ 16.7% — most likely!',twelve:'P(sum = 12) = 1/36 ≈ 2.8% — hardest to roll!'};
+  document.getElementById('diceInfo').textContent=info[hMode];
+  for(let r=1;r<=6;r++)for(let c=1;c<=6;c++){
+    const el=document.getElementById('dc'+r+'_'+c);if(!el)continue;
+    el.classList.remove('hi6','hi7','hi12');const s=r+c;
+    if(hMode==='six'&&s===6)el.classList.add('hi6');
+    if(hMode==='seven'&&s===7)el.classList.add('hi7');
+    if(hMode==='twelve'&&s===12)el.classList.add('hi12');
+  }
+}
+
+function updCond(){
+  const N=+document.getElementById('condN').value;
+  const A=Math.min(+document.getElementById('condA').value,N);
+  const AB=Math.min(+document.getElementById('condAB').value,A);
+  document.getElementById('condNv').textContent=N;
+  document.getElementById('condAv').textContent=A;
+  document.getElementById('condABv').textContent=AB;
+  document.getElementById('pA').textContent=(A/N).toFixed(2);
+  document.getElementById('pBA').textContent=(AB/A).toFixed(2);
+}
+
+const QS=[
+  {q:'A bag has 4 red and 6 blue marbles. What is P(red)?',opts:['4/10','6/10','4/6','1/4'],ans:0,ex:'4 red out of 10 total → P(red) = 4/10 = 2/5.'},
+  {q:'A die is rolled. What is P(rolling a 3)?',opts:['1/3','3/6','1/6','2/6'],ans:2,ex:'Only 1 three on 6 faces → P(3) = 1/6.'},
+  {q:'P(event) = 0.65. What is P(not event)?',opts:['0.65','0.35','1.65','0.45'],ans:1,ex:'Complement rule: 1 − 0.65 = 0.35.'},
+  {q:'What is P(ace) from a 52-card deck?',opts:['4/52','1/52','13/52','4/13'],ans:0,ex:'4 aces in 52 cards → 4/52 = 1/13.'},
+  {q:'Two independent events: P(A)=0.4, P(B)=0.5. What is P(A and B)?',opts:['0.9','0.2','0.45','0.04'],ans:1,ex:'Independent events: multiply. 0.4 × 0.5 = 0.2.'},
+  {q:'P(A)=0.3, P(B)=0.5, P(A and B)=0.1. What is P(A or B)?',opts:['0.8','0.7','0.6','0.9'],ans:1,ex:'Addition rule: 0.3 + 0.5 − 0.1 = 0.7.'},
+  {q:'How many outcomes when rolling two dice?',opts:['12','16','36','6'],ans:2,ex:'6 × 6 = 36 possible combinations.'},
+  {q:'P(A)=0.5, P(A and B)=0.2. What is P(B|A)?',opts:['0.2','0.4','0.5','0.1'],ans:1,ex:'P(B|A) = P(A and B) ÷ P(A) = 0.2 ÷ 0.5 = 0.4.'},
+  {q:'A spinner has 5 equal sections: 2 green, 3 yellow. What is P(yellow)?',opts:['2/5','3/5','3/2','1/5'],ans:1,ex:'3 yellow out of 5 → 3/5 = 0.6.'},
+  {q:'What is the probability of a certain event?',opts:['0','0.5','1','100'],ans:2,ex:'Certain events always happen → probability = 1.'}
+];
+let qi=0,streak=0,answered=false,results=[];
+
+function startQuiz(){qi=0;streak=0;answered=false;results=[];document.getElementById('streakN').textContent=0;renderQ();renderDots();}
+function renderDots(){document.getElementById('dots').innerHTML=QS.map((_,i)=>`<div class="dot ${i<qi?'done':i===qi?'cur':''}"></div>`).join('');}
+function renderQ(){
+  if(qi>=QS.length){showDone();return;}
+  answered=false;const q=QS[qi];
+  document.getElementById('quizBox').innerHTML=`<div class="card anim-ring"><p class="quiz-q">${q.q}</p><div class="quiz-opts">${q.opts.map((o,i)=>`<button class="opt" onclick="checkAns(${i})" id="o${i}">${o}</button>`).join('')}</div><div class="feedback" id="fb"></div><button class="next-btn" id="nb" onclick="nextQ()">next →</button></div>`;
+  renderDots();
+}
+function checkAns(c){
+  if(answered)return;answered=true;const q=QS[qi];const ok=c===q.ans;
+  for(let i=0;i<4;i++){const b=document.getElementById('o'+i);if(!b)continue;b.disabled=true;if(i===q.ans)b.classList.add('correct');else if(i===c&&!ok)b.classList.add('wrong');}
+  const fb=document.getElementById('fb');
+  if(ok){streak++;fb.textContent='✓ correct! '+q.ex;fb.className='feedback good';spawnConfetti();}
+  else{streak=0;fb.textContent='✗ not quite. '+q.ex;fb.className='feedback bad';}
+  results.push(ok);document.getElementById('streakN').textContent=streak;document.getElementById('nb').style.display='inline-block';
+}
+function nextQ(){qi++;renderQ();renderDots();}
+function showDone(){
+  const sc=results.filter(Boolean).length;
+  const emoji=sc>=9?'🌟':sc>=7?'🎉':sc>=5?'👏':'💪';
+  const msg=sc>=9?'Incredible! Full marks territory!':sc>=7?'Great work!':sc>=5?'Good effort! Review the ones you missed.':'Keep practising — you\'re making progress!';
+  document.getElementById('quizBox').innerHTML=`<div class="card" style="text-align:center;border-color:#c084f535"><div style="font-size:3.5rem;margin-bottom:.75rem">${emoji}</div><p style="font-size:1.4rem;font-weight:900;color:var(--pur2);margin-bottom:.4rem">${sc}/${QS.length} correct!</p><p style="font-size:.93rem;color:var(--muted);margin-bottom:1.25rem">${msg}</p><button class="btn" onclick="startQuiz()">try again</button></div>`;
+  renderDots();if(sc>=9)for(let i=0;i<15;i++)setTimeout(spawnConfetti,i*80);
+}
+function spawnConfetti(){
+  const cols=['#c084f5','#a8edea','#ffcf75','#ff8a80','#fffffe'];
+  const el=document.createElement('div');el.className='confetti-piece';
+  el.style.cssText=`left:${Math.random()*90+5}%;top:10px;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${0.8+Math.random()*0.5}s;animation-delay:${Math.random()*0.2}s;position:fixed`;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1400);
+}
+renderTally();buildDiceGrid();updCond();
+</script>
+</body>
+</html>

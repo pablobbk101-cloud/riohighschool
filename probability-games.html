@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probability Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pur:#c084f5;--pur2:#e2afff;--teal:#a8edea;--teal2:#60cdc8;
+  --gold:#ffcf75;--coral:#ff8a80;--green:#86efac;--blue:#93c5fd;
+  --bg:#0f0e17;--card:#ffffff0a;--border:#ffffff18;--text:#fffffe;--muted:#ffffff80
+}
+html,body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+@keyframes confettiFall{0%{transform:translateY(-10px) rotate(0);opacity:1}100%{transform:translateY(100px) rotate(540deg);opacity:0}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+.anim-pop{animation:pop .35s ease}
+.anim-wiggle{animation:wiggle .5s ease}
+.anim-float{animation:float 3s ease-in-out infinite}
+.anim-fadein{animation:fadeUp .4s ease both}
+
+.hero{
+  background:linear-gradient(160deg,#1a1030 0%,#0d1829 60%,#0f1f2e 100%);
+  padding:1.75rem 1.25rem 0;text-align:center;
+  border-bottom:1px solid var(--border);position:relative;overflow:hidden
+}
+.stars{position:absolute;inset:0;pointer-events:none}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.35;animation:float 4s ease-in-out infinite}
+.hero-icon{font-size:2.8rem;display:block;margin-bottom:.4rem}
+.hero h1{
+  font-size:1.9rem;font-weight:900;
+  background:linear-gradient(90deg,var(--pur2),var(--teal),var(--gold),var(--coral));
+  background-size:300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  animation:shimmer 5s linear infinite;margin-bottom:.25rem
+}
+.hero p{font-size:.88rem;color:var(--muted);margin-bottom:1.1rem}
+
+.tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding-bottom:1.1rem}
+.tab{padding:7px 13px;border-radius:999px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-family:'Nunito',sans-serif;font-size:.8rem;font-weight:800;cursor:pointer;transition:all .2s}
+.tab:hover{color:#fff;border-color:#ffffff35}
+.tab.active{background:linear-gradient(135deg,#c084f528,#a8edea28);border-color:var(--teal);color:var(--teal)}
+
+.page{display:none;padding:1.4rem;max-width:720px;margin:0 auto;animation:fadeUp .38s ease both}
+.page.active{display:block}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.35rem;margin-bottom:1rem;transition:border-color .3s}
+.card:hover{border-color:#ffffff28}
+.card h2{font-size:1.05rem;font-weight:900;margin-bottom:.5rem;display:flex;align-items:center;gap:8px}
+
+.explain{font-size:.92rem;color:#ffffffcc;line-height:1.7;margin-bottom:.85rem}
+.formula{background:linear-gradient(135deg,#a8edea18,#c084f518);border:1px solid #a8edea35;border-radius:12px;padding:.85rem 1.1rem;text-align:center;font-family:'Space Grotesk',sans-serif;font-size:.97rem;color:var(--teal);margin-bottom:.85rem}
+
+.btn{padding:10px 24px;border-radius:999px;border:none;background:linear-gradient(135deg,var(--pur2),var(--teal));font-family:'Nunito',sans-serif;font-weight:900;font-size:.95rem;color:#0f0e17;cursor:pointer;transition:transform .15s,opacity .15s;box-shadow:0 4px 18px #c084f540}
+.btn:hover{opacity:.9;transform:scale(1.04)}
+.btn:active{transform:scale(.96)}
+.btn.coral{background:linear-gradient(135deg,var(--coral),var(--gold));box-shadow:0 4px 18px #ff8a8040}
+.btn.green{background:linear-gradient(135deg,var(--green),var(--teal));box-shadow:0 4px 18px #86efac40;color:#0d2b1a}
+.btn.blue{background:linear-gradient(135deg,var(--blue),var(--pur2));box-shadow:0 4px 18px #93c5fd40;color:#0d1829}
+.btn.sm{padding:7px 16px;font-size:.82rem}
+.btn.ghost{background:linear-gradient(135deg,#ffffff18,#ffffff10);color:#fff;box-shadow:none}
+
+.center{display:flex;flex-direction:column;align-items:center;gap:1rem}
+
+/* DICE */
+.dice-big{width:88px;height:88px;background:#fffffe;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:3rem;cursor:pointer;transition:transform .12s;color:#0f0e17;box-shadow:0 6px 28px #00000080;user-select:none}
+.dice-big:active{transform:scale(.88)}
+.tally{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%;margin-top:.9rem}
+.tcell{background:#ffffff0a;border-radius:10px;padding:7px 3px;text-align:center;transition:background .3s}
+.tcell.hi{background:#a8edea22}
+.tcell .face{font-size:1.15rem}
+.tcell .cnt{font-size:1rem;font-weight:800;color:var(--teal);margin-top:2px}
+.tcell .fr{font-size:.68rem;color:var(--muted);margin-top:1px}
+.stat-row{display:flex;justify-content:space-between;font-size:.84rem;color:var(--muted);margin-top:.6rem}
+.sv{font-weight:800;color:var(--pur2)}
+
+/* CARDS */
+.card-display{width:90px;height:130px;border-radius:14px;background:linear-gradient(145deg,#1e1a3a,#2a2050);border:2px solid var(--pur);display:flex;align-items:center;justify-content:center;font-size:2.8rem;cursor:pointer;transition:transform .15s;box-shadow:0 8px 28px #00000090;user-select:none;flex-direction:column;gap:4px}
+.card-display.red-card{border-color:var(--coral);background:linear-gradient(145deg,#2a1520,#3d1e28)}
+.card-display:active{transform:scale(.9)}
+.card-val{font-size:1.1rem;font-weight:900;line-height:1}
+.suit-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:.75rem}
+.suit-cell{background:#ffffff08;border-radius:10px;padding:10px 8px;text-align:center;transition:all .3s}
+.suit-cell.lit{background:#c084f525;border:1px solid #c084f545}
+.suit-cell .suit-icon{font-size:1.4rem}
+.suit-cell .suit-cnt{font-size:1rem;font-weight:800;color:var(--pur2);margin-top:3px}
+.suit-cell .suit-fr{font-size:.7rem;color:var(--muted);margin-top:1px}
+
+/* SPINNER */
+.spinner-wrap{position:relative;width:200px;height:200px;margin:0 auto}
+.spinner-canvas{width:200px;height:200px;border-radius:50%;border:3px solid #ffffff20;display:block}
+.spinner-needle{position:absolute;top:50%;left:50%;width:4px;height:80px;background:linear-gradient(to bottom,#fff,#ffffff40);border-radius:4px;transform-origin:bottom center;transform:translate(-50%,-100%);pointer-events:none}
+.spinner-dot{position:absolute;top:50%;left:50%;width:14px;height:14px;background:#fff;border-radius:50%;transform:translate(-50%,-50%);z-index:2}
+.spinner-result{text-align:center;margin-top:.75rem;font-size:1rem;font-weight:800;color:var(--gold);min-height:1.4em}
+.section-tally{display:grid;gap:6px;margin-top:.75rem}
+.strow{display:flex;align-items:center;gap:10px}
+.strow .slabel{font-size:.82rem;font-weight:700;min-width:80px}
+.strow .sbar-bg{flex:1;height:12px;background:#ffffff0a;border-radius:999px;overflow:hidden}
+.strow .sbar{height:100%;border-radius:999px;transition:width .5s}
+.strow .scnt{font-size:.78rem;font-weight:800;color:var(--muted);min-width:30px;text-align:right}
+
+/* MARBLES */
+.marble-bag{font-size:1.6rem;letter-spacing:2px;text-align:center;line-height:1.8;min-height:60px;padding:.5rem;border-radius:12px;background:#ffffff06;border:1px solid var(--border);margin-bottom:.75rem;word-break:break-all}
+.drawn-row{display:flex;gap:6px;flex-wrap:wrap;min-height:40px;padding:.5rem;border-radius:10px;background:#ffffff04;margin-bottom:.75rem;align-items:center}
+.drawn-marble{font-size:1.3rem;animation:bounce .5s ease}
+.marble-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mstat{background:#ffffff08;border-radius:10px;padding:.6rem;text-align:center}
+.mstat .mnum{font-size:1.1rem;font-weight:900}
+.mstat .mlbl{font-size:.68rem;color:var(--muted);margin-top:2px}
+
+/* COIN CHALLENGE */
+.streak-coins{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:44px;margin:.75rem 0}
+.sc{font-size:1.5rem;animation:bounce .4s ease}
+.streak-q{background:#ffffff08;border-radius:12px;padding:.85rem;text-align:center;font-size:.95rem;font-weight:700;color:#ffffffcc;line-height:1.5}
+.streak-answer{display:flex;gap:8px;justify-content:center;margin-top:.65rem;flex-wrap:wrap}
+.sa-btn{padding:8px 18px;border-radius:999px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:800;cursor:pointer;transition:all .2s}
+.sa-btn:hover:not(:disabled){border-color:var(--teal);color:var(--teal)}
+.sa-btn.correct{border-color:var(--teal);color:var(--teal);background:#a8edea20;animation:pop .3s ease}
+.sa-btn.wrong{border-color:var(--coral);color:var(--coral);background:#ff8a8020}
+.sa-btn:disabled{cursor:default}
+.game-score{display:inline-flex;align-items:center;gap:6px;background:#ffcf7518;border:1px solid #ffcf7535;border-radius:999px;padding:4px 14px;font-size:.82rem;font-weight:800;color:var(--gold);margin-bottom:.9rem}
+
+.htbtn{padding:5px 13px;border-radius:999px;font-size:.78rem;font-weight:800;border:1.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s}
+.htbtn:hover{color:#fff;border-color:#ffffff35}
+.htbtn.on{border-color:var(--teal);color:var(--teal);background:#a8edea18}
+
+.confetti-piece{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;animation:confettiFall 1s ease forwards}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="hero">
+  <span class="hero-icon anim-float">🎮</span>
+  <h1>probability games</h1>
+  <p>play your way to understanding — every tap teaches you something 🎯</p>
+  <div class="tabs">
+    <button class="tab" onclick="window.location.href='probability-easy.html'">⬅ back to easy</button>
+    <button class="tab active" onclick="goTo('dice',this)">🎲 dice roller</button>
+    <button class="tab" onclick="goTo('cards',this)">🃏 card draw</button>
+    <button class="tab" onclick="goTo('spinner',this)">🎡 spinner</button>
+    <button class="tab" onclick="goTo('marbles',this)">🔮 marble bag</button>
+    <button class="tab" onclick="goTo('coinstreak',this)">🪙 coin challenge</button>
+  </div>
+</div>
+
+<!-- DICE -->
+<div id="dice" class="page active">
+  <div class="card">
+    <h2 style="color:var(--teal)">🎲 dice roller</h2>
+    <p class="explain">Roll the die and watch the real frequencies build up. The more you roll, the closer each face gets to 1/6!</p>
+    <div class="formula">P(any face) = 1/6 ≈ 16.7%</div>
+  </div>
+  <div class="card">
+    <div class="center">
+      <div class="dice-big anim-float" id="diceFace" onclick="rollDice()">🎲</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+        <button class="btn" onclick="rollDice()">roll once!</button>
+        <button class="btn sm coral" onclick="rollMany(10)">roll ×10</button>
+        <button class="btn sm ghost" onclick="resetDice()">reset</button>
+      </div>
+    </div>
+    <div class="tally" id="tally"></div>
+    <div class="stat-row"><span>total rolls: <span class="sv" id="diceTotal">0</span></span><span id="dicePredMsg" style="color:#ffffff40;font-size:.78rem"></span></div>
+  </div>
+</div>
+
+<!-- CARD DRAW -->
+<div id="cards" class="page">
+  <div class="card">
+    <h2 style="color:var(--pur2)">🃏 card draw</h2>
+    <p class="explain">Draw from a standard 52-card deck. Watch probability update as cards leave — this is <strong>dependent probability</strong> in action!</p>
+    <div class="formula">P(♠) = 13/52 = 1/4 = 25% (at the start)</div>
+  </div>
+  <div class="card">
+    <div class="center">
+      <div class="card-display" id="cardDisplay" onclick="drawCard()">🂠</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+        <button class="btn blue" onclick="drawCard()">draw a card!</button>
+        <button class="btn sm ghost" onclick="resetDeck()">reset deck</button>
+      </div>
+    </div>
+    <div class="stat-row" style="margin-top:.75rem"><span>cards left: <span class="sv" id="cardsLeft">52</span></span><span>drawn: <span class="sv" id="cardsDrawn">0</span></span></div>
+    <div class="suit-grid" id="suitGrid"></div>
+    <p style="font-size:.76rem;color:#ffffff30;text-align:center;margin-top:.5rem" id="cardInsight">draw cards to see dependent probability update!</p>
+  </div>
+</div>
+
+<!-- SPINNER -->
+<div id="spinner" class="page">
+  <div class="card">
+    <h2 style="color:var(--gold)">🎡 probability spinner</h2>
+    <p class="explain">The spinner has sections of different sizes — bigger section = higher probability. Spin it and see if real results match theory!</p>
+  </div>
+  <div class="card">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:.85rem">
+      <button class="htbtn" id="sp1" onclick="setSpinner('equal')">equal (4 sections)</button>
+      <button class="htbtn" id="sp2" onclick="setSpinner('unequal')">unequal sections</button>
+      <button class="htbtn" id="sp3" onclick="setSpinner('skewed')">very skewed</button>
+    </div>
+    <div class="center">
+      <div class="spinner-wrap">
+        <canvas class="spinner-canvas" id="spinCanvas" width="200" height="200"></canvas>
+        <div class="spinner-needle" id="spinNeedle"></div>
+        <div class="spinner-dot"></div>
+      </div>
+      <div class="spinner-result" id="spinResult">tap to spin!</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+        <button class="btn green" onclick="doSpin()">spin!</button>
+        <button class="btn sm coral" onclick="spinMany(20)">spin ×20</button>
+        <button class="btn sm ghost" onclick="resetSpinner()">reset</button>
+      </div>
+    </div>
+    <div class="section-tally" id="spinTally"></div>
+    <div class="stat-row"><span>total spins: <span class="sv" id="spinTotal">0</span></span></div>
+  </div>
+</div>
+
+<!-- MARBLES -->
+<div id="marbles" class="page">
+  <div class="card">
+    <h2 style="color:var(--coral)">🔮 marble bag</h2>
+    <p class="explain">Pick a marble from the bag. With <strong>replacement</strong>: put it back and P stays the same. Without replacement: the bag changes — dependent events!</p>
+  </div>
+  <div class="card">
+    <div style="display:flex;gap:8px;margin-bottom:.75rem;flex-wrap:wrap">
+      <button class="htbtn" id="mwith" onclick="setReplacement(true)">with replacement</button>
+      <button class="htbtn" id="mwithout" onclick="setReplacement(false)">without replacement</button>
+    </div>
+    <div id="modeExplain" class="explain" style="font-size:.82rem;background:#ffffff06;border-radius:10px;padding:.7rem;margin-bottom:.75rem"></div>
+    <p style="font-size:.83rem;color:var(--muted);margin-bottom:.4rem">bag contents:</p>
+    <div class="marble-bag" id="marbleBag"></div>
+    <p style="font-size:.83rem;color:var(--muted);margin-bottom:.4rem">drawn marbles:</p>
+    <div class="drawn-row" id="drawnRow"><span style="font-size:.8rem;color:var(--muted)">none yet...</span></div>
+    <div class="marble-stats" id="marbleStats"></div>
+    <div style="display:flex;gap:10px;margin-top:.9rem;flex-wrap:wrap;justify-content:center">
+      <button class="btn coral" onclick="drawMarble()">draw a marble!</button>
+      <button class="btn sm ghost" onclick="resetMarbles()">reset bag</button>
+    </div>
+  </div>
+</div>
+
+<!-- COIN CHALLENGE -->
+<div id="coinstreak" class="page">
+  <div class="card">
+    <h2 style="color:var(--pur2)">🪙 coin challenge</h2>
+    <p class="explain">Watch coin flips build up, then answer a probability question about them. Train your brain to calculate fast!</p>
+  </div>
+  <div class="card">
+    <div class="game-score">🏆 score: <span id="csScore">0</span> / <span id="csTotal">0</span></div>
+    <div class="center">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:.5rem">
+        <button class="btn" onclick="flipStreak()">flip a coin</button>
+        <button class="btn sm coral" onclick="flipMany5()">flip ×5</button>
+        <button class="btn sm ghost" onclick="resetStreak()">new challenge</button>
+      </div>
+    </div>
+    <div class="streak-coins" id="streakCoins"><span style="font-size:.82rem;color:var(--muted)">tap flip to start!</span></div>
+    <div class="stat-row" style="margin-bottom:.5rem">
+      <span>heads: <span class="sv" id="csH">0</span></span>
+      <span>tails: <span class="sv" id="csT">0</span></span>
+      <span>total: <span class="sv" id="csFlips">0</span></span>
+    </div>
+    <div id="csQuestion" style="display:none">
+      <div class="streak-q" id="csQText"></div>
+      <div class="streak-answer" id="csOpts"></div>
+      <div style="font-size:.88rem;font-weight:700;margin-top:.6rem;min-height:1.2em" id="csFeedback"></div>
+      <button class="btn sm" style="margin-top:.6rem;display:none" id="csNextBtn" onclick="nextStreakQ()">next question →</button>
+    </div>
+    <p style="font-size:.75rem;color:#ffffff25;text-align:center;margin-top:.75rem">flip at least 5 coins to unlock a question!</p>
+  </div>
+</div>
+
+<script>
+const FACES=['⚀','⚁','⚂','⚃','⚄','⚅'];
+let diceR=[0,0,0,0,0,0];
+
+function goTo(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');btn.classList.add('active');
+  if(id==='spinner'){drawSpinner();renderSpinTally();}
+  if(id==='marbles')initMarbles();
+}
+
+function makeStars(){
+  const s=document.getElementById('stars');
+  for(let i=0;i<22;i++){const d=document.createElement('div');d.className='star';d.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*90}%;animation-delay:${Math.random()*4}s;animation-duration:${3+Math.random()*3}s`;s.appendChild(d);}
+}
+makeStars();
+
+// ——— DICE ———
+function renderTally(){
+  const tot=diceR.reduce((a,b)=>a+b,0),max=Math.max(...diceR)||1;
+  document.getElementById('tally').innerHTML=FACES.map((f,i)=>`<div class="tcell ${diceR[i]===max&&tot>0?'hi':''}"><div class="face">${f}</div><div class="cnt">${diceR[i]}</div><div class="fr">${tot?(diceR[i]/tot).toFixed(2):'—'}</div></div>`).join('');
+  document.getElementById('diceTotal').textContent=tot;
+  document.getElementById('dicePredMsg').textContent=tot>=30?'getting close to 1/6 each!':tot>=10?'keep rolling...':tot>0?'roll more to see the pattern!':'';
+}
+function rollDice(){
+  const v=Math.floor(Math.random()*6);diceR[v]++;
+  const face=document.getElementById('diceFace');
+  face.classList.remove('anim-wiggle');void face.offsetWidth;face.classList.add('anim-wiggle');
+  face.textContent=FACES[v];renderTally();
+}
+function rollMany(n){for(let i=0;i<n;i++)diceR[Math.floor(Math.random()*6)]++;renderTally();document.getElementById('diceFace').textContent=FACES[Math.floor(Math.random()*6)];}
+function resetDice(){diceR=[0,0,0,0,0,0];document.getElementById('diceFace').textContent='🎲';renderTally();}
+renderTally();
+
+// ——— CARDS ———
+const SUITS=['♠','♥','♦','♣'],SUIT_COLORS=['#93c5fd','#ff8a80','#ff8a80','#a8edea'];
+const VALS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+let deck=[],drawn=[],suitCounts={};
+
+function buildDeck(){
+  deck=[];SUITS.forEach(s=>VALS.forEach(v=>deck.push({s,v,red:s==='♥'||s==='♦'})));
+  deck.sort(()=>Math.random()-.5);suitCounts={};SUITS.forEach(s=>suitCounts[s]=13);
+}
+function resetDeck(){buildDeck();drawn=[];renderSuitGrid();document.getElementById('cardDisplay').innerHTML='🂠';document.getElementById('cardDisplay').className='card-display';document.getElementById('cardsLeft').textContent=52;document.getElementById('cardsDrawn').textContent=0;document.getElementById('cardInsight').textContent='draw cards to see dependent probability update!';}
+buildDeck();
+
+function drawCard(){
+  if(!deck.length){document.getElementById('cardInsight').textContent='deck empty! reset to play again.';return;}
+  const c=deck.pop();drawn.push(c);suitCounts[c.s]--;
+  const left=deck.length,cd=document.getElementById('cardDisplay');
+  cd.className='card-display'+(c.red?' red-card':'');
+  cd.innerHTML=`<div class="card-val" style="color:${c.red?'#ff8a80':'#93c5fd'}">${c.v}</div><div style="font-size:2rem">${c.s}</div>`;
+  cd.classList.add('anim-pop');setTimeout(()=>cd.classList.remove('anim-pop'),400);
+  document.getElementById('cardsLeft').textContent=left;document.getElementById('cardsDrawn').textContent=drawn.length;
+  renderSuitGrid();
+  const pct=left>0?(suitCounts[c.s]/left*100).toFixed(1):0;
+  document.getElementById('cardInsight').textContent=`P(${c.s}) next = ${suitCounts[c.s]}/${left} = ${pct}% — changed from 25%!`;
+}
+function renderSuitGrid(){
+  const left=deck.length;
+  document.getElementById('suitGrid').innerHTML=SUITS.map((s,i)=>`<div class="suit-cell ${drawn.length>0?'lit':''}"><div class="suit-icon" style="color:${SUIT_COLORS[i]}">${s}</div><div class="suit-cnt" style="color:${SUIT_COLORS[i]}">${suitCounts[s]}/${left||52}</div><div class="suit-fr">${left>0?(suitCounts[s]/left*100).toFixed(1):'0'}%</div></div>`).join('');
+}
+renderSuitGrid();
+
+// ——— SPINNER ———
+const SPINNER_CONFIGS={
+  equal:{sections:[{label:'Red',p:.25,color:'#ff8a80'},{label:'Blue',p:.25,color:'#93c5fd'},{label:'Green',p:.25,color:'#86efac'},{label:'Yellow',p:.25,color:'#ffcf75'}]},
+  unequal:{sections:[{label:'Red',p:.4,color:'#ff8a80'},{label:'Blue',p:.3,color:'#93c5fd'},{label:'Green',p:.2,color:'#86efac'},{label:'Yellow',p:.1,color:'#ffcf75'}]},
+  skewed:{sections:[{label:'Red',p:.6,color:'#ff8a80'},{label:'Blue',p:.25,color:'#93c5fd'},{label:'Green',p:.1,color:'#86efac'},{label:'Yellow',p:.05,color:'#ffcf75'}]}
+};
+let spinCfg='equal',spinCounts={},spinTot=0,spinning=false,needleAngle=0;
+
+function setSpinner(mode){
+  spinCfg=mode;
+  document.querySelectorAll('[id^=sp]').forEach(b=>b.classList.remove('on'));
+  document.getElementById({equal:'sp1',unequal:'sp2',skewed:'sp3'}[mode]).classList.add('on');
+  resetSpinner();drawSpinner();
+}
+function resetSpinner(){
+  spinCounts={};spinTot=0;
+  SPINNER_CONFIGS[spinCfg].sections.forEach(s=>spinCounts[s.label]=0);
+  document.getElementById('spinTotal').textContent=0;
+  document.getElementById('spinResult').textContent='tap to spin!';
+  renderSpinTally();
+}
+function drawSpinner(){
+  const c=document.getElementById('spinCanvas'),ctx=c.getContext('2d'),cx=100,cy=100,r=95;
+  ctx.clearRect(0,0,200,200);
+  let angle=-Math.PI/2;
+  SPINNER_CONFIGS[spinCfg].sections.forEach(s=>{
+    const sweep=s.p*2*Math.PI;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,angle+sweep);ctx.closePath();
+    ctx.fillStyle=s.color+'cc';ctx.fill();ctx.strokeStyle='#0f0e17';ctx.lineWidth=2;ctx.stroke();
+    const mid=angle+sweep/2,tx=cx+Math.cos(mid)*60,ty=cy+Math.sin(mid)*60;
+    ctx.fillStyle='#0f0e17';ctx.font='bold 11px Nunito';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(s.label,tx,ty);ctx.fillText((s.p*100).toFixed(0)+'%',tx,ty+13);
+    angle+=sweep;
+  });
+}
+function pickSection(){
+  const r=Math.random();let cum=0;
+  for(const s of SPINNER_CONFIGS[spinCfg].sections){cum+=s.p;if(r<cum)return s;}
+  return SPINNER_CONFIGS[spinCfg].sections.slice(-1)[0];
+}
+function doSpin(){
+  if(spinning)return;spinning=true;
+  const result=pickSection();
+  let sectionStart=-Math.PI/2;
+  for(const s of SPINNER_CONFIGS[spinCfg].sections){if(s.label===result.label){sectionStart+=s.p*Math.PI;break;}sectionStart+=s.p*2*Math.PI;}
+  const target=(3+Math.random()*2)*2*Math.PI+sectionStart;
+  const needle=document.getElementById('spinNeedle'),start=needleAngle,duration=1200,startTime=performance.now();
+  function animate(t){
+    const elapsed=t-startTime,prog=Math.min(elapsed/duration,1),ease=1-Math.pow(1-prog,4),cur=start+(target-start)*ease;
+    needle.style.transform=`translate(-50%,-100%) rotate(${cur}rad)`;
+    if(prog<1){requestAnimationFrame(animate);}
+    else{
+      needleAngle=cur%(2*Math.PI);spinning=false;
+      spinCounts[result.label]++;spinTot++;
+      document.getElementById('spinResult').textContent=`landed on ${result.label}! (P = ${(result.p*100).toFixed(0)}%)`;
+      document.getElementById('spinTotal').textContent=spinTot;
+      renderSpinTally();spawnConfetti();
+    }
+  }
+  requestAnimationFrame(animate);
+}
+function spinMany(n){if(spinning)return;for(let i=0;i<n;i++){const r=pickSection();spinCounts[r.label]++;spinTot++;}document.getElementById('spinTotal').textContent=spinTot;renderSpinTally();}
+function renderSpinTally(){
+  const sects=SPINNER_CONFIGS[spinCfg].sections;
+  document.getElementById('spinTally').innerHTML=sects.map(s=>`<div class="strow"><span class="slabel" style="color:${s.color}">${s.label} ${(s.p*100).toFixed(0)}%</span><div class="sbar-bg"><div class="sbar" style="width:${spinTot?(spinCounts[s.label]/spinTot*100).toFixed(1):0}%;background:${s.color}88"></div></div><span class="scnt">${spinCounts[s.label]||0}</span></div>`).join('');
+}
+setSpinner('equal');
+
+// ——— MARBLES ———
+const MARBLE_SETS=[{emoji:'🔴',name:'red',count:4},{emoji:'🔵',name:'blue',count:6},{emoji:'🟢',name:'green',count:3},{emoji:'🟡',name:'yellow',count:2}];
+let bagMarbles=[],drawnMarbles=[],withReplacement=true,marbleCounts={};
+
+function initMarbles(){
+  bagMarbles=[];marbleCounts={};
+  MARBLE_SETS.forEach(m=>{for(let i=0;i<m.count;i++)bagMarbles.push({...m});marbleCounts[m.name]=m.count;});
+  bagMarbles.sort(()=>Math.random()-.5);drawnMarbles=[];
+  setReplacement(true);renderMarbleBag();renderDrawn();renderMarbleStats();
+}
+function setReplacement(val){
+  withReplacement=val;
+  document.getElementById('mwith').classList.toggle('on',val);
+  document.getElementById('mwithout').classList.toggle('on',!val);
+  document.getElementById('modeExplain').textContent=val?'✅ With replacement: after each draw the marble goes back. P stays the same every time.':'⚠️ Without replacement: drawn marbles stay out. The bag shrinks — P changes each draw!';
+  if(!val&&bagMarbles.length===0)initMarbles();
+}
+function resetMarbles(){initMarbles();}
+function renderMarbleBag(){document.getElementById('marbleBag').textContent=bagMarbles.length>0?bagMarbles.map(m=>m.emoji).join(' '):'bag is empty!';}
+function renderDrawn(){const r=document.getElementById('drawnRow');r.innerHTML=drawnMarbles.length>0?drawnMarbles.map(m=>`<span class="drawn-marble">${m.emoji}</span>`).join(''):'<span style="font-size:.8rem;color:var(--muted)">none yet...</span>';}
+function renderMarbleStats(){
+  const tot=bagMarbles.length;
+  document.getElementById('marbleStats').innerHTML=MARBLE_SETS.map(m=>`<div class="mstat"><div class="mnum" style="color:var(--pur2)">${marbleCounts[m.name]||0}/${tot||0}</div><div style="font-size:1rem">${m.emoji}</div><div class="mlbl">${tot>0?((marbleCounts[m.name]||0)/tot*100).toFixed(1)+'%':'0%'}</div></div>`).join('');
+}
+function drawMarble(){
+  if(!bagMarbles.length){return;}
+  const idx=Math.floor(Math.random()*bagMarbles.length),picked=bagMarbles[idx];
+  drawnMarbles.push(picked);
+  if(!withReplacement){bagMarbles.splice(idx,1);marbleCounts[picked.name]--;}
+  renderMarbleBag();renderDrawn();renderMarbleStats();spawnConfetti();
+}
+
+// ——— COIN CHALLENGE ———
+let csH=0,csT=0,csFlips=[],csScore=0,csTotal=0,csQActive=false;
+
+const CS_QUESTIONS=[
+  (h,t,f)=>({q:`You've flipped ${f} coins and got ${h} heads. What is the experimental probability of heads?`,opts:shuffle([`${h}/${f}`,`${t}/${f}`,`${Math.min(h+1,f)}/${f}`]),ans:`${h}/${f}`,ex:`Experimental P(H) = ${h} heads out of ${f} flips = ${h}/${f}.`}),
+  (h,t,f)=>({q:`P(heads) in theory = 1/2. After ${f} flips you got ${h} heads. Are your results close to theory?`,opts:['Yes, close to 50%','No, very different','Cannot tell yet'],ans:Math.abs(h/f-0.5)<0.15?'Yes, close to 50%':'No, very different',ex:`Theoretical P = 50%. Your result was ${(h/f*100).toFixed(0)}%. ${Math.abs(h/f-.5)<.15?'That\'s close!':'Try more flips to get closer.'}`}),
+  (h,t,f)=>({q:`You got ${t} tails in ${f} flips. What is the experimental P(tails)?`,opts:shuffle([`${t}/${f}`,`${h}/${f}`,`${Math.min(t+2,f)}/${f}`]),ans:`${t}/${f}`,ex:`P(tails) = ${t} tails out of ${f} flips = ${t}/${f}.`}),
+  (h,t,f)=>({q:`If you flip the coin again, what does theory say P(heads) will be?`,opts:['1/2','Depends on past flips','1/'+f,'Impossible to say'],ans:'1/2',ex:'Each flip is independent! Past results do not affect the next flip. P(H) = 1/2 always.'})
+];
+
+function shuffle(a){return a.sort(()=>Math.random()-.5);}
+
+function flipStreak(){
+  const h=Math.random()<.5;if(h)csH++;else csT++;csFlips.push(h);renderStreakCoins();
+  if(csFlips.length>=5&&!csQActive)showStreakQ();
+}
+function flipMany5(){for(let i=0;i<5;i++)flipStreak();}
+function renderStreakCoins(){
+  document.getElementById('csH').textContent=csH;document.getElementById('csT').textContent=csT;document.getElementById('csFlips').textContent=csFlips.length;
+  document.getElementById('streakCoins').innerHTML=csFlips.map(h=>`<span class="sc">${h?'🟡':'⚪'}</span>`).join('');
+}
+function showStreakQ(){
+  csQActive=true;const qFn=CS_QUESTIONS[Math.floor(Math.random()*CS_QUESTIONS.length)];
+  const q=qFn(csH,csT,csFlips.length);
+  document.getElementById('csQuestion').style.display='block';
+  document.getElementById('csQText').textContent=q.q;
+  document.getElementById('csFeedback').textContent='';
+  document.getElementById('csNextBtn').style.display='none';
+  document.getElementById('csOpts').innerHTML=q.opts.map(o=>`<button class="sa-btn" onclick="checkStreakAns(this,'${o.replace(/'/g,"\\'")}','${q.ans.replace(/'/g,"\\'")}','${q.ex.replace(/'/g,"\\'")}')">${o}</button>`).join('');
+  csTotal++;document.getElementById('csTotal').textContent=csTotal;
+}
+function checkStreakAns(btn,chosen,ans,ex){
+  document.querySelectorAll('.sa-btn').forEach(b=>b.disabled=true);
+  const ok=chosen===ans;btn.classList.add(ok?'correct':'wrong');
+  if(ok){csScore++;spawnConfetti();}
+  document.getElementById('csScore').textContent=csScore;
+  document.getElementById('csFeedback').innerHTML=`<span style="color:${ok?'var(--teal)':'#e28aaf'}">${ok?'✓ correct!':'✗ not quite.'} ${ex}</span>`;
+  document.getElementById('csNextBtn').style.display='inline-block';
+}
+function nextStreakQ(){csQActive=false;document.getElementById('csQuestion').style.display='none';showStreakQ();}
+function resetStreak(){csH=0;csT=0;csFlips=[];csQActive=false;document.getElementById('csQuestion').style.display='none';document.getElementById('streakCoins').innerHTML='<span style="font-size:.82rem;color:var(--muted)">tap flip to start!</span>';document.getElementById('csH').textContent=0;document.getElementById('csT').textContent=0;document.getElementById('csFlips').textContent=0;}
+
+function spawnConfetti(){
+  const cols=['#c084f5','#a8edea','#ffcf75','#ff8a80'];
+  for(let i=0;i<5;i++){
+    const el=document.createElement('div');el.className='confetti-piece';
+    el.style.cssText=`left:${20+Math.random()*60}%;top:30px;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${.7+Math.random()*.4}s;animation-delay:${Math.random()*.15}s`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),1200);
+  }
+}
+</script>
+</body>
+</html>
